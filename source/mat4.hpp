@@ -42,6 +42,32 @@ inline Mat4 translate(float x, float y, float z) {
 	return r;
 }
 
+struct Vec3 { float x, y, z; };
+
+inline float dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+inline Vec3 cross(Vec3 a, Vec3 b) {
+	return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+}
+
+inline Vec3 normalize(Vec3 v) {
+	const float length = std::sqrt(dot(v, v));
+	return { v.x / length, v.y / length, v.z / length };
+}
+
+inline Mat4 lookAt(Vec3 eye, Vec3 target) {
+	const Vec3 back = normalize({ eye.x - target.x, eye.y - target.y, eye.z - target.z });
+	const Vec3 up = std::abs(back.y) > 0.99f ? Vec3{0, 0, 1} : Vec3{0, 1, 0};
+	const Vec3 right = normalize(cross(up, back));
+	const Vec3 top = cross(back, right);
+	return {{
+		right.x, top.x, back.x, 0,
+		right.y, top.y, back.y, 0,
+		right.z, top.z, back.z, 0,
+		-dot(right, eye), -dot(top, eye), -dot(back, eye), 1
+	}};
+}
+
 inline Mat4 scale(float x, float y, float z) {
 	Mat4 r = identity();
 	r.m[0] = x;

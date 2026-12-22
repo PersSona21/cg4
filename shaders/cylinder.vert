@@ -9,10 +9,12 @@ layout(location = 2) in vec2 in_uv;
 layout(location = 0) out vec3 world_position;
 layout(location = 1) out vec3 world_normal;
 layout(location = 2) out vec2 uv;
+layout(location = 3) out vec4 light_position;
 
 void main() {
 	vec4 world = scene.model * vec4(in_position, 1.0);
 	world_position = world.xyz;
+	light_position = scene.light_view_projection * world;
 	uv = in_uv;
 	world_normal = transpose(inverse(mat3(scene.model))) * in_normal;
 	gl_Position = scene.view_projection * world;
